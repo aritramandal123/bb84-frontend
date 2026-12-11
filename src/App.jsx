@@ -371,7 +371,11 @@ export default function App() {
             client={bb84Client}
             simulations={simulations}
             selectedSimId={effectiveResultId}
-            onSelectSimId={(id) => handleSelectSimulation(id)}
+            activeSimulation={activeSimulation}
+            onSelectSimId={(id) => {
+              setRouteSimId(id);
+              handleSelectSimulation(id);
+            }}
           />
         )}
 

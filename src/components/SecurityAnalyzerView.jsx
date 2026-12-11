@@ -14,6 +14,7 @@ export default function SecurityAnalyzerView({
   client,
   simulations,
   selectedSimId,
+  activeSimulation,
   onSelectSimId,
 }) {
   const [thresholds, setThresholds] = useState(null);
@@ -71,11 +72,23 @@ export default function SecurityAnalyzerView({
       if (overrideNoise.trim() !== '') {
         settings.expected_noise_qber = Number(overrideNoise);
       }
-      const res = await client.analyzeSimulation({
-        simulation_id: selectedSimId,
-        settings,
+      const simPromise =
+        activeSimulation?.simulation_id === selectedSimId
+          ? Promise.resolve(activeSimulation)
+          : client.getSimulation(selectedSimId).catch(() => null);
+
+      const [res, simData] = await Promise.all([
+        client.analyzeSimulation({
+          simulation_id: selectedSimId,
+          settings,
+        }),
+        simPromise,
+      ]);
+      setAnalyzeResult({
+        security: res,
+        counts: simData?.counts ?? null,
+        keyOut: simData?.key ?? null,
       });
-      setAnalyzeResult(res);
     } catch (err) {
       setError(err.apiError || { code: 'error', message: err.message });
     } finally {
@@ -311,7 +324,11 @@ export default function SecurityAnalyzerView({
 
         {analyzeResult && (
           <div style={{ marginTop: 18 }}>
-            <QberGaugeChart security={analyzeResult} counts={null} keyOut={null} />
+            <QberGaugeChart
+              security={analyzeResult.security}
+              counts={analyzeResult.counts}
+              keyOut={analyzeResult.keyOut}
+            />
           </div>
         )}
       </div>
