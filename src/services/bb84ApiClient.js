@@ -1,5 +1,20 @@
 import { localEngine } from './bb84LocalEngine.js';
 
+export const PROXY_TARGET_URL = (
+  import.meta.env.VITE_PROXY_TARGET || 'http://127.0.0.1:8000'
+).replace(/\/+$/, '');
+
+function getProxyTargetLabel(targetUrl) {
+  try {
+    const parsed = new URL(targetUrl);
+    return parsed.port && parsed.port !== '8000' ? parsed.host : parsed.hostname;
+  } catch {
+    return targetUrl.replace(/^https?:\/\//, '');
+  }
+}
+
+export const PROXY_TARGET_LABEL = getProxyTargetLabel(PROXY_TARGET_URL);
+
 export const API_ENDPOINTS = [
   { method: 'GET', path: '/', purpose: 'Service info' },
   { method: 'GET', path: '/health', purpose: 'Liveness check' },
@@ -168,7 +183,7 @@ export class BB84Client {
       const durationMs = Math.round(performance.now() - started);
       const netErr = {
         code: 'network_error',
-        message: `Unable to reach ${url}. Use Proxy (192.168.29.126) to avoid CORS blocks, or verify the server is running.`,
+        message: `Unable to reach ${url}. Use Proxy (${PROXY_TARGET_LABEL}) to avoid CORS blocks, or verify the server is running.`,
       };
       this._recordLog({
         id,

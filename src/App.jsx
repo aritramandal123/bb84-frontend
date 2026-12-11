@@ -11,7 +11,7 @@ import {
   WifiOff,
   RefreshCw,
 } from 'lucide-react';
-import { bb84Client } from './services/bb84ApiClient.js';
+import { bb84Client, PROXY_TARGET_LABEL, PROXY_TARGET_URL } from './services/bb84ApiClient.js';
 import SimulationLab from './components/SimulationLab.jsx';
 import SimulationResultPage from './components/SimulationResultPage.jsx';
 import SecurityAnalyzerView from './components/SecurityAnalyzerView.jsx';
@@ -248,14 +248,14 @@ export default function App() {
                   refreshState();
                 }}
               >
-                Proxy (192.168.29.126)
+                Proxy ({PROXY_TARGET_LABEL})
               </button>
               <button
                 type="button"
                 className="btn btn-sm"
                 onClick={() => {
-                  setBaseUrl('http://192.168.29.126:8000');
-                  bb84Client.setBaseUrl('http://192.168.29.126:8000');
+                  setBaseUrl(PROXY_TARGET_URL);
+                  bb84Client.setBaseUrl(PROXY_TARGET_URL);
                   refreshState();
                 }}
               >
@@ -285,7 +285,7 @@ export default function App() {
           <div>
             <strong>FastAPI server not reachable via {baseUrl}:</strong> {healthError}
             <div style={{ fontSize: '0.76rem', marginTop: 3 }}>
-              Use <strong>Proxy (192.168.29.126)</strong> if <code className="mono">BB84_CORS_ORIGINS</code> is empty.
+              Use <strong>Proxy ({PROXY_TARGET_LABEL})</strong> if <code className="mono">BB84_CORS_ORIGINS</code> is empty.
             </div>
           </div>
         </div>

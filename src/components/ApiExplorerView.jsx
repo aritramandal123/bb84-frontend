@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Terminal, Send, Trash2, Copy, Check, Globe } from 'lucide-react';
-import { API_ENDPOINTS } from '../services/bb84ApiClient.js';
+import { API_ENDPOINTS, PROXY_TARGET_URL } from '../services/bb84ApiClient.js';
 
 const EXAMPLE_BODIES = {
   '/api/simulation/run': {
@@ -97,7 +97,7 @@ export default function ApiExplorerView({ client, logs, latestSimId, latestKeyId
     }
   };
 
-  const curlBase = client.baseUrl.startsWith('/') ? 'http://192.168.29.126:8000' : client.baseUrl;
+  const curlBase = client.baseUrl.startsWith('/') ? PROXY_TARGET_URL : client.baseUrl;
   const curlCmd =
     method === 'GET' || method === 'DELETE'
       ? `curl -s -X ${method} ${curlBase}${path}`
